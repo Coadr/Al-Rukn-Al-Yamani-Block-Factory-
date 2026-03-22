@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الركن اليماني - الإصدار الاحترافي</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--bg); color: #1e293b; direction: rtl; }
+
+        /* شاشة الدخول */
+        #login-screen {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(30, 58, 138, 0.9), rgba(30, 58, 138, 0.9)), 
+                        url('https://images.unsplash.com/photo-1541888946425-d81bb19480c5?q=80&w=2070') center/cover;
+        }
+.login-box {
+            background: white; padding: 3rem; border-radius: 1.5rem; width: 90%; max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); text-align: center;
+        }
+        /* الهيدر والساعة */
+        .top-nav {
+            background: white; padding: 1rem 2rem; display: flex; justify-content: space-between;
+            align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000;
+        }
+        .live-clock {
+            background: #f1f5f9; padding: 5px 15px; border-radius: 10px; font-weight: bold;
+            color: var(--primary); border: 1px solid #e2e8f0; font-family: monospace; font-size: 1.1rem;
+        }
+
+        /* التصميم العام */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .main-card { background: var(--card); border-radius: 1rem; padding: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; border-top: 5px solid var(--accent); }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .input-group { margin-bottom: 1.2rem; text-align: right; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; font-size: 0.9rem; }
+        
+        input, select {
+            width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+
+        .btn {
+            width: 100%; padding: 12px; border-radius: 8px; border: none; cursor: pointer;
+            font-weight: bold; font-size: 1rem; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        
+        /* الجداول */
+        .table-res { overflow-x: auto; margin-top: 1rem; border-radius: 8px; border: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #eee; }
+        th { background: #f8fafc; color: var(--primary); }
+
+        .hidden { display: none !important; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; }
+        .status-good { background: #dcfce7; color: #166534; }
+        .status-low { background: #fee2e2; color: #991b1b; }
+        
+        /* كروت المواد في الخلاطة */
+        .material-card {
+            background: white; padding: 15px; border-radius: 20px; text-align: center; border: 1px solid #e2e8f0;
+        }
+        .material-card i { font-size: 1.2rem; display: block; margin-bottom: 5px; }
+        .material-card small { color: #64748b; font-size: 0.75rem; font-weight: bold; }
+        
+        .save-btn-mobile {
+            width: 100%; height: 65px; background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: white; border: none; border-radius: 50px; font-size: 1.1rem; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+.mode-btn { background: #f1f5f9; color: #64748b; }
+.active-in { background: #3b82f6 !important; color: white !important; }
+.active-out { background: #ef4444 !important; color: white !important; }
+
+        .active-in { background: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .active-out { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .material-card {
+    background: white !important;
+    padding: 20px !important;
+    border-radius: 20px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+    transition: 0.3s ease;
+}
+.material-card:focus-within {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1) !important;
+}
+.material-card input {
+    font-size: 1.5rem !important;
+    color: #1e293b !important;
+    font-weight: bold !important;
+    margin-top: 10px !important;
+}
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <i class="fas fa-building-shield" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+            <h1 style="color: var(--primary); font-size: 1.5rem;">نظام الركن اليماني</h1>
+            <p style="color: #64748b; margin-bottom: 2rem;">الإصدار الذكي 2026</p>
+            
+            <div class="input-group">
+                <label>نوع المستخدم</label>
+                <select id="user-role">
+                    <option value="manager"> المدير العام</option>
+                    <option value="mixer">⚙ مشغل الخلاطة</option>
+                    <option value="yard">️ مسؤول الساحة</option>
+                    <option value="store"> أمين المخزن</option>
+                    <option value="forklift"> سائق الرافعة</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+            <button onclick="login()" class="btn btn-primary">دخول النظام</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <nav class="top-nav">
+            <div><h2 id="view-title" style="color: var(--primary);">لوحة الإدارة</h2></div>
+
+                <button onclick="logout()" class="btn btn-danger" style="width: auto; padding: 5px 15px;">خروج</button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div id="section-manager" class="section hidden">
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 1.5rem;">
+                    <div class="main-card" style="text-align: center; border-top: 5px solid var(--accent); padding: 15px;">
+                        <i class="fas fa-redo" style="font-size: 1.5rem; color: var(--accent);"></i>
+                        <h4 style="margin-top: 10px; font-size: 0.9rem;">إجمالي الخلطات</h4>
+                        <h2 id="stat-total-mixes">0</h2>
+                    </div>
+                    <div class="main-card" style="text-align: center; border-top: 5px solid var(--danger); padding: 15px;">
+                        <i class="fas fa-fill-drip" style="font-size: 1.5rem; color: var(--danger);"></i>
+                        <h4 style="margin-top: 10px; font-size: 0.9rem;">أسمنت (كجم)</h4>
+                        <h2 id="stat-total-cement">0</h2>
+                    </div>
+                    <div class="main-card" style="text-align: center; border-top: 5px solid var(--success); padding: 15px;">
+                        <i class="fas fa-mountain" style="font-size: 1.5rem; color: var(--success);"></i>
+                        <h4 style="margin-top: 10px; font-size: 0.9rem;">خرصان (كجم)</h4>
+                        <h2 id="stat-total-gravel">0</h2>
+                    </div>
+                    <div class="main-card" style="text-align: center; border-top: 5px solid #f59e0b; padding: 15px;">
+                        <i class="fas fa-snowplow" style="font-size: 1.5rem; color: #f59e0b;"></i>
+                        <h4 style="margin-top: 10px; font-size: 0.9rem;">نيس (كجم)</h4>
+                        <h2 id="stat-total-sand">0</h2>
+                    </div>
+                    <div class="main-card" style="text-align: center; border-top: 5px solid #0ea5e9; padding: 15px;">
+                        <i class="fas fa-vial" style="font-size: 1.5rem; color: #0ea5e9;"></i>
+                        <h4 style="margin-top: 10px; font-size: 0.9rem;">إضافات (لتر)</h4>
+                        <h2 id="stat-total-additives">0</h2>
+                    </div>
+                    <div class="main-card" style="text-align: center; border-top: 5px solid var(--success); padding: 15px;">
+                        <i class="fas fa-cubes" style="font-size: 1.5rem; color: var(--success);"></i>
+                        <h4 style="margin-top: 10px; font-size: 0.9rem;">إنتاج اليوم (بلك)</h4>
+                        <h2 id="stat-total-blocks">0</h2>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="main-card">
+                        <h3>📊 جرد البلك الحالي</h3>
+                        <div class="table-res"><table><thead><tr><th>الصنف</th><th>الرصيد</th><th>الحالة</th></tr></thead><tbody id="mgr-block-body"></tbody></table></div>
+                    </div>
+                    <div class="main-card">
+                        <h3>📦 أرصدة المواد الخام</h3>
+                        <div class="table-res"><table><thead><tr><th>المادة</th><th>المتوفر</th></tr></thead><tbody id="mgr-store-body"></tbody></table></div>
+                    </div>
+                </div>
+
+                <div class="main-card">
+                    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3>📑 سجل العمليات التفصيلي</h3>
+                        <button onclick="exportToExcel()" class="btn btn-success" style="width:auto">تصدير Excel</button>
+                    </div>
+                    <div class="table-res"><table><thead><tr><th>الوقت</th><th>المسؤول</th><th>البيان</th></tr></thead><tbody id="logs-body"></tbody></table></div>
+                    <button onclick="resetDay()" class="btn btn-danger" style="margin-top:1.5rem; width: auto;">تصفير بيانات اليوم</button>
+                </div>
+            </div>
+
+<div id="section-mixer" class="section hidden" style="background: #f1f5f9; min-height: 100vh; padding-top: 20px;">
+    <div class="mobile-mixer-container" style="max-width: 450px; margin: auto; padding: 0 15px;">
+        
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+            <div>
+                <h3 style="margin: 0; color: #1e293b; font-size: 1.2rem;">تجهيز دورة الإنتاج</h3>
+                <span style="font-size: 0.8rem; color: #64748b;">أدخل المقادير ثم أكد الإرسال</span>
+            </div>
+            <div style="background: white; padding: 8px 15px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center;">
+                <small style="display: block; font-size: 0.6rem; color: #64748b;">الوضع</small>
+                <strong style="color: #22c55e;">نشط</strong>
+            </div>
+        </div>
+
+        <div style="background: white; border-radius: 20px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-weight: bold; color: #334155;">عدد الخلطات (الدوائر)</span>
+                <div style="display: flex; align-items: center; background: #f8fafc; border-radius: 15px; padding: 5px; border: 1px solid #e2e8f0;">
+                    <button onclick="adjustMixCount(-1)" style="width: 40px; height: 40px; border-radius: 10px; border: none; background: white; color: #ef4444; font-weight: bold; cursor: pointer;">-</button>
+                    <input type="number" id="mix-count" value="1" oninput="updateMixSummary()" style="width: 60px; text-align: center; border: none; background: transparent; font-size: 1.5rem; font-weight: bold; color: #1e293b;">
+                    <button onclick="adjustMixCount(1)" style="width: 40px; height: 40px; border-radius: 10px; border: none; background: white; color: #22c55e; font-weight: bold; cursor: pointer;">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 15px;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: #f8fafc; border-bottom: 1px solid #f1f5f9;">
+                    <tr>
+                        <th style="padding: 12px; text-align: right; font-size: 0.8rem; color: #64748b;">المادة الخام</th>
+                        <th style="padding: 12px; text-align: center; font-size: 0.8rem; color: #64748b;">لكل خلطة</th>
+                        <th style="padding: 12px; text-align: center; font-size: 0.8rem; color: #64748b;">الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #f8fafc;">
+                        <td style="padding: 12px; font-weight: 500;"><i class="fas fa-fill-drip" style="color: #ef4444; margin-left: 8px;"></i> أسمنت</td>
+                        <td style="padding: 8px; text-align: center;">
+                            <input type="number" id="unit-cement" value="50" oninput="updateMixSummary()" style="width: 60px; padding: 5px; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                        </td>
+                        <td style="padding: 12px; text-align: center; color: #64748b; font-weight: bold;"><span id="m-sum-c">50</span> <small>كجم</small></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #f8fafc;">
+                        <td style="padding: 12px; font-weight: 500;"><i class="fas fa-mountain" style="color: #22c55e; margin-left: 8px;"></i> خرصان</td>
+                        <td style="padding: 8px; text-align: center;">
+                            <input type="number" id="unit-gravel" value="100" oninput="updateMixSummary()" style="width: 60px; padding: 5px; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                        </td>
+                        <td style="padding: 12px; text-align: center; color: #64748b; font-weight: bold;"><span id="m-sum-g">100</span> <small>كجم</small></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #f8fafc;">
+                        <td style="padding: 12px; font-weight: 500;"><i class="fas fa-snowplow" style="color: #f59e0b; margin-left: 8px;"></i> نيس</td>
+                        <td style="padding: 8px; text-align: center;">
+                            <input type="number" id="unit-sand" value="100" oninput="updateMixSummary()" style="width: 60px; padding: 5px; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                        </td>
+                        <td style="padding: 12px; text-align: center; color: #64748b; font-weight: bold;"><span id="m-sum-s">100</span> <small>كجم</small></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; font-weight: 500;"><i class="fas fa-vial" style="color: #0ea5e9; margin-left: 8px;"></i> إضافات</td>
+                        <td style="padding: 8px; text-align: center;">
+                            <input type="number" id="unit-additives" value="0" oninput="updateMixSummary()" style="width: 60px; padding: 5px; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                        </td>
+                        <td style="padding: 12px; text-align: center; color: #64748b; font-weight: bold;"><span id="m-sum-a">0</span> <small>لتر</small></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 25px;">
+            <button id="submit-btn-mixer" onclick="submitMix()" style="width: 100%; padding: 18px; border-radius: 15px; border: none; background: #1e293b; color: white; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s;">
+                <i class="fas fa-check-circle"></i> تأكيد وإرسال الإنتاج
+            </button>
+        </div>
+        <p style="text-align: center; font-size: 0.7rem; color: #94a3b8; margin-top: 15px;">يرجى مراجعة الكميات قبل الضغط على زر التأكيد</p>
+    </div>
+</div>
+
+<div id="section-yard" class="section hidden" style="background: #f8fafc; padding: 20px 10px;">
+    <div class="main-card" style="max-width: 550px; margin: auto; border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: none;">
+        
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="background: #ecfdf5; width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-cubes" style="font-size: 1.8rem; color: #10b981;"></i>
+            </div>
+            <h3 style="margin: 0; color: #1e293b; font-size: 1.4rem;">إدارة حركة البلك</h3>
+            <p style="color: #64748b; font-size: 0.85rem; margin-top: 5px;">سجل عمليات الإنتاج، البيع، أو التوالف بدقة</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #475569; font-size: 0.9rem;">نوع العملية</label>
+            <select id="yard-action" onchange="toggleYardFields()" style="width: 100%; padding: 15px; border-radius: 12px; border: 2px solid #e2e8f0; font-size: 1rem; font-weight: bold; color: #1e293b; background-color: #f1f5f9;">
+                <option value="prod"> إنتاج جديد</option>
+                <option value="sale" selected> صرف لزبون </option>
+                <option value="waste">⚠️ تالف</option>
+            </select>
+        </div>
+
+        <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+            <div class="input-group">
+                <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">نوع البلك</label>
+                <select id="yard-type" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                    <option>بلك 20</option>
+                    <option>بلك 15</option>
+                    <option>بلك 10</option>
+                    <option>بلك عازل</option>
+                    <option>هوردي</option>
+                    <option>بردورة</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">الكمية (بالعدد)</label>
+                <input type="number" id="yard-count" placeholder="0" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-weight: bold;">
+            </div>
+        </div>
+
+        <div id="yard-sale-fields" style="background: #f0f7ff; padding: 20px; border-radius: 18px; margin-bottom: 20px; border: 1px dashed #3b82f6;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #3b82f6; font-weight: bold;">بيانات الزبون</label>
+                <input type="text" id="yard-customer" placeholder="اسم الزبون الكامل" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #bfdbfe;">
+            </div>
+            
+            <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">نوع العربة</label>
+                    <select id="yard-truck" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #bfdbfe;">
+                        <option>دينا</option>
+                        <option>تريلا</option>
+                        <option>ونش</option>
+                        <option>لوري</option>
+                        <option>خاصة</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">اسم السائق</label>
+                    <input type="text" id="yard-driver" placeholder="اسم السائق" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #bfdbfe;">
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">الموظف المسؤول</label>
+            <div style="position: relative;">
+                <i class="fas fa-user-check" style="position: absolute; right: 12px; top: 15px; color: #94a3b8;"></i>
+                <input type="text" id="yard-worker" placeholder="اسم المستلم / المشرف" style="width: 100%; padding: 12px 40px 12px 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+            </div>
+        </div>
+
+        <button onclick="saveYard()" style="width: 100%; height: 60px; background: #10b981; color: white; border: none; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); transition: 0.3s;">
+            <i class="fas fa-save"></i> تسجيل العملية الآن
+        </button>
+    </div>
+</div>
+
+
+<div id="section-store" class="section hidden" style="background: #f8fafc; padding: 20px 10px;">
+    <div style="max-width: 500px; margin: auto;">
+        
+        <div class="main-card" style="margin-bottom: 15px; padding: 8px; border-radius: 20px; background: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+            <div style="display: flex; gap: 10px;">
+                <button onclick="toggleStoreMode('in')" id="btn-mode-in" class="mode-btn active-in" style="flex: 1; padding: 12px; border-radius: 15px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                    <i class="fas fa-arrow-down"></i> توريد
+                </button>
+                <button onclick="toggleStoreMode('out')" id="btn-mode-out" class="mode-btn" style="flex: 1; padding: 12px; border-radius: 15px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                    <i class="fas fa-arrow-up"></i> صرف
+                </button>
+            </div>
+        </div>
+
+        <div class="main-card" style="border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: none; background: white; padding: 25px;">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <h3 id="store-title" style="margin: 0; color: #1e293b; font-size: 1.4rem;">تفاصيل التوريد</h3>
+                <div style="width: 50px; height: 3px; background: #3b82f6; margin: 10px auto; border-radius: 10px;"></div>
+            </div>
+
+            <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div class="input-group">
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">المادة / الأسمنت</label>
+                    <select id="st-item" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fcfcfc;">
+                        <option>أسمنت نجران</option>
+                        <option>أسمنت عماني</option>
+                        <option>اسمنت المكلا</option>
+                        <option>كوري</option>
+                        <option>خرصان</option>
+                        <option>نيس</option>
+                        <option>إضافات</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">الكمية</label>
+                    <input type="number" id="st-qty" placeholder="0" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-weight: bold;">
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label id="lbl-party-name" style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">إسم الشركة الموردة</label>
+                <div style="position: relative;">
+                    <i class="fas fa-building" style="position: absolute; right: 12px; top: 14px; color: #94a3b8;"></i>
+                    <input type="text" id="st-party-name" placeholder="أدخل الاسم" style="width: 100%; padding: 12px 40px 12px 12px; border-radius: 12px; border: 1px solid #cbd5e1;">
+                </div>
+            </div>
+
+            <div style="background: #f8fafc; padding: 15px; border-radius: 18px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">نوع العربة</label>
+                        <select id="st-truck-type" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                            <option>قاطرة</option>
+                            <option>لوري</option>
+                            <option>دينا</option>
+                            <option>ونش</option>
+                            <option>عربة خاصة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">اسم السائق</label>
+                        <input type="text" id="st-driver" placeholder="الاسم الثلاثي" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">المسؤول / المستلم</label>
+                    <input type="text" id="st-worker" placeholder="اسم الموظف المسؤول" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                </div>
+            </div>
+
+            <button onclick="saveStore()" class="btn-primary" style="width: 100%; height: 60px; background: var(--primary); color: white; border: none; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: 0.3s;">
+                <i class="fas fa-save"></i> حفظ بيانات المستودع
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="section-forklift" class="section hidden" style="background: #f8fafc; padding: 20px 10px;">
+    <div class="main-card" style="max-width: 500px; margin: auto; border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: none; background: white;">
+        
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="background: #eff6ff; width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-truck-loading" style="font-size: 1.8rem; color: #3b82f6;"></i>
+            </div>
+            <h3 style="margin: 0; color: #1e293b; font-size: 1.4rem;">شحن بلك للعملاء</h3>
+            <p style="color: #64748b; font-size: 0.85rem; margin-top: 5px;">تسجيل خروج البلك من المستودع مع الناقل</p>
+        </div>
+
+        <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+            <div class="input-group">
+                <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">نوع البلك</label>
+                <select id="fork-type" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fcfcfc;">
+                  <option>بلك 20</option>
+                    <option>بلك 15</option>
+                    <option>بلك 10</option>
+                    <option>بلك عازل</option>
+                    <option>هوردي</option>
+                    <option>بردورة</option> </select>
+            </div>
+            <div class="input-group">
+                <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">الكمية المشحونة</label>
+                <input type="number" id="fork-count" placeholder="0" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-weight: bold;">
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 15px; border-radius: 18px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+            <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">نوع العربة</label>
+                    <select id="fork-truck-type" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                        <option value="تريلا">تريلا</option>
+                        <option value="دينا">دينا</option>
+                        <option value="لوري">لوري</option>
+                        <option value="خاصة">سيارة خاصة</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">اسم السائق</label>
+                    <input type="text" id="fork-driver-name" placeholder="اسم السائق" style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: #64748b;">بيانات الزبون / ملاحظات</label>
+                <div style="position: relative;">
+                    <i class="fas fa-pen-nib" style="position: absolute; right: 12px; top: 14px; color: #94a3b8; font-size: 0.9rem;"></i>
+                    <input type="text" id="fork-note" placeholder="مثال: زبون رقم 5 - سحب آجل" style="width: 100%; padding: 12px 35px 12px 12px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                </div>
+            </div>
+        </div>
+
+        <button onclick="saveForklift()" style="width: 100%; height: 60px; background: #3b82f6; color: white; border: none; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2); transition: 0.3s;">
+            <i class="fas fa-paper-plane"></i> إرسال البيانات للجدول
+        </button>
+        <p style="text-align: center; color: #94a3b8; font-size: 0.75rem; margin-top: 15px;">سيتم ترحيل هذه البيانات تلقائياً لسجل المبيعات اليومي</p>
+    </div>
+</div>
+
+
+ <script>
+    // 1. الإعدادات وقاعدة البيانات المحلية
+    let db = JSON.parse(localStorage.getItem('alrukn_pro_db')) || { mixes: [], blocks: [], storage: [], logs: [] };
+    let storeMode = 'in';
+
+    // الرابط الخاص بك (تأكد من تحديثه عند كل نشر جديد)
+  // استبدل الرابط القديم بهذا الرابط الجديد الخاص بك
+const scriptURL = "https://script.google.com/macros/s/AKfycbzPqVEcnJyAsq44fEuBn319zDnbhTunTKBeP9JpF676iayB_S8kqYC-V9VPP70p4yFI/exec";
+
+
+    function login() {
+        const role = document.getElementById('user-role').value;
+        if (document.getElementById('password').value === "123") {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            setupView(role);
+        } else { alert("كلمة المرور خطأ!"); }
+    }
+
+    function setupView(role) {
+        document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('section-' + role).classList.remove('hidden');
+        document.getElementById('view-title').innerText = "لوحة " + document.querySelector(`#user-role option[value="${role}"]`).innerText;
+        if(role === 'manager') refreshManagerData();
+    }
+
+    // 2. الدالة الجوهرية للإرسال (تعديل لتناسب السكريبت تماماً)
+    function sendToGoogle(dept, dataPayload) {
+        const finalData = {
+            dept: dept,
+            ...dataPayload
+        };
+
+        fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(finalData)
+        }).catch(e => console.error("Error:", e));
+
+        // إضافة لوغ محلي للمدير
+        db.logs.unshift({ 
+            time: new Date().toLocaleTimeString('ar-EG'), 
+            dept: dept, 
+            msg: `تم إرسال بيانات: ${dataPayload.item || ''} بقيمة ${dataPayload.qty || ''}` 
+        });
+        saveDB();
+    }
+
+    // 3. دالة الخلاطة (المصلحة)
+    function submitMix() {
+        const count = parseInt(document.getElementById('mix-count').value) || 0;
+        const cement = parseFloat(document.getElementById('unit-cement').value) || 0;
+        const gravel = parseFloat(document.getElementById('unit-gravel').value) || 0;
+        const sand = parseFloat(document.getElementById('unit-sand').value) || 0;
+        const additives = parseFloat(document.getElementById('unit-additives').value) || 0;
+
+        sendToGoogle("الخلاطة", { 
+            qty: count, 
+            cement: cement * count, 
+            gravel: gravel * count, 
+            sand: sand * count, 
+            addit: additives * count 
+        });
+
+        db.mixes.push({ count, timestamp: new Date() });
+        saveDB();
+        alert("✅ تم إرسال دورة الإنتاج");
+    }
+
+    // 4. دالة المخزن (المصلحة)
+    function saveStore() {
+        const qty = document.getElementById('st-qty').value;
+        if(!qty) return alert("⚠️ يرجى إدخال الكمية");
+        
+        sendToGoogle("المخزن", {
+            type: storeMode === 'in' ? "توريد" : "صرف",
+            qty: qty,
+            item: document.getElementById('st-item').value, 
+            party: document.getElementById('st-party-name').value,
+            truck: document.getElementById('st-truck-type').value,
+            driver: document.getElementById('st-driver').value,
+            note: "العامل: " + document.getElementById('st-worker').value 
+        });
+        
+        alert("✅ تم حفظ بيانات المخزن");
+    }
+
+    // 5. دالة الساحة (المصلحة)// دالة لإخفاء وإظهار الحقول بناءً على اختيار العملية
+function toggleYardFields() {
+    const action = document.getElementById('yard-action').value;
+    const saleFields = document.getElementById('yard-sale-fields');
+    
+    if (action === 'sale') {
+        saleFields.classList.remove('hidden'); // إظهار حقول الزبون والسائق
+    } else {
+        saleFields.classList.add('hidden');    // إخفاء حقول الزبون والسائق في الإنتاج والتالف
+    }
+}
+
+// تحديث دالة الحفظ لترسل البيانات الجديدة
+function saveYard() {
+    const actionElement = document.getElementById('yard-action');
+    const actionValue = actionElement.value;
+    const actionText = actionElement.options[actionElement.selectedIndex].text;
+    
+    const type = document.getElementById('yard-type').value;
+    const count = document.getElementById('yard-count').value;
+    const worker = document.getElementById('yard-worker').value;
+
+    if (!count || !worker) return alert("⚠️ يرجى إدخال الكمية واسم العامل");
+
+    // تجهيز البيانات بناءً على النوع
+    let payload = {
+        type: actionText,
+        item: type,
+        qty: count,
+        worker: worker // اسم العامل يُرسل دائماً
+    };
+
+    // إذا كانت العملية "صرف"، نضيف بيانات الزبون والسائق
+    if (actionValue === 'sale') {
+        payload.party = document.getElementById('yard-customer').value;
+        payload.truck = document.getElementById('yard-truck').value;
+        payload.driver = document.getElementById('yard-driver').value;
+        
+        if(!payload.party) return alert("⚠️ يرجى إدخال اسم الزبون");
+    } else {
+        // في حال الإنتاج أو التالف، نرسل قيم فارغة أو "داخلي"
+        payload.party = "إنتاج داخلي";
+        payload.truck = "-";
+        payload.driver = "-";
+    }
+
+    sendToGoogle("الساحة", payload);
+    alert("✅ تم تسجيل العملية بنجاح");
+    
+    // إعادة تعيين الحقول
+    document.getElementById('yard-count').value = "";
+}
+
+    
+
+    // 6. دالة الرافعة (المصلحة)
+    function saveForklift() {
+        const type = document.getElementById('fork-type').value;
+        const count = document.getElementById('fork-count').value;
+        const truckType = document.getElementById('fork-truck-type').value;
+        const driverName = document.getElementById('fork-driver-name').value;
+        const note = document.getElementById('fork-note').value;
+
+        if (!count) return alert("⚠️ أدخل الكمية");
+
+        sendToGoogle("الرافعة", { 
+            type: "شحن بلك", 
+            item: type, 
+            qty: count, 
+            truck: truckType,
+            driver: driverName,
+            party: note
+        });
+
+        alert("✅ تم إرسال بيانات الشحن");
+    }
+
+    // دوال مساعدة
+    function adjustMixCount(v) { document.getElementById('mix-count').value = Math.max(1, (parseInt(document.getElementById('mix-count').value) || 0) + v); }
+    function toggleStoreMode(m) { 
+        storeMode = m; 
+        document.getElementById('btn-mode-in').className = m==='in'?'mode-btn active-in':'mode-btn';
+        document.getElementById('btn-mode-out').className = m==='out'?'mode-btn active-out':'mode-btn';
+        document.getElementById('store-title').innerText = m==='in' ? "تفاصيل التوريد" : "تفاصيل الصرف";
+        document.getElementById('lbl-party-name').innerText = m==='in' ? "إسم الشركة الموردة" : "إسم الزبون";
+    }
+    function logout() { location.reload(); }
+    function saveDB() { localStorage.setItem('alrukn_pro_db', JSON.stringify(db)); }
+    function refreshManagerData() {
+    // تحديث الإحصائيات العلوية
+    document.getElementById('stat-total-mixes').innerText = db.mixes.reduce((a, b) => a + b.count, 0);
+    
+    // حساب أرصدة المواد الخام (أسمنت، نيس، خرصان)
+    const storeSummary = {};
+    db.storage.forEach(op => {
+        if (!storeSummary[op.item]) storeSummary[op.item] = 0;
+        storeSummary[op.item] += (op.type === "توريد" ? op.qty : -op.qty);
+    });
+
+    // عرض جدول أرصدة المواد الخام
+    const storeBody = document.getElementById('mgr-store-body');
+    storeBody.innerHTML = "";
+    for (const [item, balance] of Object.entries(storeSummary)) {
+        storeBody.innerHTML += `<tr><td>${item}</td><td>${balance.toLocaleString()}</td></tr>`;
+    }
+
+    // عرض سجل العمليات
+    document.getElementById('logs-body').innerHTML = db.logs.map(l => 
+        `<tr><td>${l.time}</td><td>${l.dept}</td><td>${l.msg}</td></tr>`
+    ).join('');
+}
+
+    setInterval(() => { 
+        const now = new Date();
+        document.getElementById('live-clock').innerText = now.toLocaleTimeString('ar-EG'); 
+    }, 1000);
+    // دالة لتحديث الملخص فوراً عند تغيير أي رقم
+function updateMixSummary() {
+    const count = parseInt(document.getElementById('mix-count').value) || 0;
+    const cement = parseFloat(document.getElementById('unit-cement').value) || 0;
+    const gravel = parseFloat(document.getElementById('unit-gravel').value) || 0;
+    const sand = parseFloat(document.getElementById('unit-sand').value) || 0;
+
+    // تحديث الأرقام في المستطيل الأسود
+    document.getElementById('m-sum-c').innerText = (cement * count).toLocaleString();
+    document.getElementById('m-sum-g').innerText = (gravel * count).toLocaleString();
+    document.getElementById('m-sum-s').innerText = (sand * count).toLocaleString();
+}
+
+// تعديل دالة الإرسال لإضافة تأثير بصري
+function submitMix() {
+    const btn = document.getElementById('submit-btn-mixer');
+    const count = parseInt(document.getElementById('mix-count').value) || 0;
+    
+    if (count <= 0) return alert("⚠️ يرجى تحديد عدد الخلطات");
+
+    // تغيير شكل الزر أثناء الإرسال
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+    btn.style.opacity = "0.7";
+
+    const cement = parseFloat(document.getElementById('unit-cement').value) || 0;
+    const gravel = parseFloat(document.getElementById('unit-gravel').value) || 0;
+    const sand = parseFloat(document.getElementById('unit-sand').value) || 0;
+    const additives = parseFloat(document.getElementById('unit-additives').value) || 0;
+
+    const data = { 
+        qty: count, 
+        cement: cement * count, 
+        gravel: gravel * count, 
+        sand: sand * count, 
+        addit: additives * count 
+    };
+
+    // إرسال البيانات
+    sendToGoogle("الخلاطة", data);
+
+    // إعادة ضبط الواجهة بعد ثانية واحدة
+    setTimeout(() => {
+        alert("✅ تم إرسال دورة الإنتاج لـ " + count + " خلطات بنجاح");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال دورة الإنتاج الآن';
+        btn.style.opacity = "1";
+        document.getElementById('mix-count').value = 1;
+        updateMixSummary();
+    }, 1000);
+}
+
+// تأكد من تشغيل الحساب فور تحميل الصفحة
+window.addEventListener('load', updateMixSummary);
+function resetDay() {
+    if(confirm("⚠️ هل أنت متأكد من تصفير جميع بيانات اليوم؟")) {
+        db = { mixes: [], blocks: [], storage: [], logs: [] };
+        saveDB();
+        location.reload(); // إعادة تحميل الصفحة لتصفير كل شيء
+    }
+}
+
+</script>
+
+
+    
+</body>
+</html>
